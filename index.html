@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小羊工作台 🐑</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#a8d8a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小羊工作台">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --apple-green: #a8d8a8;
+    --apple-green-light: #e8f5e8;
+    --apple-green-deep: #6fa86f;
+    --apple-green-darker: #4a7a4a;
+    --bg: #f4f9f0;
+    --card: #ffffff;
+    --text: #2d3a2d;
+    --text-light: #5a6a5a;
+    --border: #d4e8d4;
+    --danger: #e57373;
+    --warning: #ffb74d;
+    --info: #64b5f6;
+    --shadow: 0 2px 12px rgba(111, 168, 111, 0.15);
+    --shadow-hover: 0 4px 20px rgba(111, 168, 111, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* 侧边栏 */
+  .sidebar {
+    width: 240px;
+    background: linear-gradient(180deg, var(--apple-green-light) 0%, #d4ead4 100%);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease;
+    z-index: 100;
+  }
+
+  .logo {
+    text-align: center;
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .logo .sheep {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .logo h1 {
+    font-size: 18px;
+    color: var(--apple-green-darker);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .logo .subtitle {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .menu {
+    flex: 1;
+    list-style: none;
+    padding: 0 12px;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin: 4px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 14px;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .menu-item:hover {
+    background: rgba(168, 216, 168, 0.4);
+  }
+
+  .menu-item.active {
+    background: var(--apple-green);
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(111, 168, 111, 0.3);
+  }
+
+  .menu-item .icon {
+    font-size: 18px;
+    width: 24px;
+    text-align: center;
+  }
+
+  .menu-item .badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .menu-item.active .badge {
+    background: white;
+    color: var(--apple-green-darker);
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-light);
+    text-align: center;
+  }
+
+  /* 主内容区 */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    padding: 32px;
+    min-height: 100vh;
+    max-width: calc(100vw - 240px);
+  }
+
+  .page {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .page.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .page-header h2 {
+    font-size: 24px;
+    color: var(--apple-green-darker);
+    margin-bottom: 6px;
+  }
+
+  .page-header .date {
+    font-size: 13px;
+    color: var(--text-light);
+  }
+
+  /* 卡片 */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 16px;
+    color: var(--apple-green-darker);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  /* 每日计划 */
+  .plan-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .plan-input-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .plan-input-row input:focus {
+    border-color: var(--apple-green-deep);
+  }
+
+  .btn {
+    padding: 10px 18px;
+    background: var(--apple-green);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: var(--apple-green-deep);
+    transform: translateY(-1px);
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--apple-green-darker);
+    border: 1px solid var(--apple-green);
+  }
+
+  .btn-outline:hover {
+    background: var(--apple-green-light);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid #ffcdd2;
+  }
+
+  .btn-danger:hover {
+    background: #ffebee;
+  }
+
+  .task-list {
+    list-style: none;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: var(--apple-green-light);
+    transition: all 0.4s ease;
+    border: 1px solid transparent;
+  }
+
+  .task-item:hover {
+    border-color: var(--border);
+  }
+
+  .task-item.completed {
+    background: #fafafa;
+    order: 99;
+    opacity: 0.7;
+  }
+
+  .task-item.completed .task-text {
+    text-decoration: line-through;
+    text-decoration-color: #000;
+    text-decoration-thickness: 1.5px;
+    color: #888;
+  }
+
+  .task-checkbox {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--apple-green-deep);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .task-item.completed .task-checkbox {
+    background: var(--apple-green-deep);
+    color: white;
+  }
+
+  .task-checkbox::after {
+    content: '';
+    opacity: 0;
+  }
+
+  .task-item.completed .task-checkbox::after {
+    content: '✓';
+    opacity: 1;
+    font-size: 14px;
+    color: white;
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+
+  .task-time {
+    font-size: 11px;
+    color: var(--text-light);
+    background: white;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+
+  .task-delete {
+    color: #bbb;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .task-delete:hover {
+    color: var(--danger);
+    background: #fff0f0;
+  }
+
+  /* 进度条 */
+  .progress-bar {
+    height: 12px;
+    background: var(--apple-green-light);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--apple-green), var(--apple-green-deep));
+    border-radius: 10px;
+    transition: width 0.6s ease;
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-light);
+  }
+
+  .progress-percent {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--apple-green-deep);
+  }
+
+  .empty-tip {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-light);
+    font-size: 14px;
+  }
+
+  .empty-tip .emoji {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.6;
+  }
+
+  /* 正能量 */
+  .energy-card {
+    background: linear-gradient(135deg, #e8f5e8, #d4ead4);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 20px;
+    text-align: center;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .energy-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(168,216,168,0.3), transparent);
+    border-radius: 50%;
+  }
+
+  .energy-quote {
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--apple-green-darker);
+    font-weight: 500;
+    margin: 12px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .energy-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .energy-emoji {
+    font-size: 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 英语学习 */
+  .english-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .english-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-light);
+    transition: all 0.2s;
+  }
+
+  .english-tab.active {
+    background: var(--apple-green);
+    color: white;
+    font-weight: 500;
+  }
+
+  .word-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+
+  .word-num {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 12px;
+    color: var(--text-light);
+    background: var(--apple-green-light);
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+
+  .word-en {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--apple-green-darker);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .word-phonetic {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+
+  .word-zh {
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .word-example {
+    font-size: 13px;
+    color: var(--text-light);
+    background: var(--apple-green-light);
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-align: left;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  .word-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .word-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  .stat-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--apple-green-deep);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  /* 口语练习 */
+  .speak-area {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .speak-scene {
+    background: var(--apple-green-light);
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .speak-scene strong {
+    color: var(--apple-green-darker);
+  }
+
+  .chat-box {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 10px;
+    background: var(--apple-green-light);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .chat-msg {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    animation: msgIn 0.3s ease;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-msg.ai {
+    background: white;
+    border: 1px solid var(--border);
+    margin-right: auto;
+    border-bottom-left-radius: 4px;
+  }
+
+  .chat-msg.me {
+    background: var(--apple-green);
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-input-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .chat-input-row input:focus {
+    border-color: var(--apple-green-deep);
+  }
+
+  .speak-btn {
+    background: var(--apple-green-deep);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .speak-btn:hover {
+    background: var(--apple-green-darker);
+  }
+
+  .speak-btn.recording {
+    background: var(--danger);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .timer-display {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--apple-green-deep);
+    text-align: center;
+    padding: 10px;
+    background: var(--apple-green-light);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* 理财 */
+  .finance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .finance-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--apple-green);
+  }
+
+  .finance-card.up { border-left-color: #e57373; }
+  .finance-card.down { border-left-color: #66bb6a; }
+  .finance-card.flat { border-left-color: var(--warning); }
+
+  .finance-label {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+
+  .finance-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .finance-change {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .finance-change.up { color: #e57373; }
+  .finance-change.down { color: #66bb6a; }
+
+  .news-item {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .news-item:hover {
+    background: var(--apple-green-light);
+  }
+
+  .news-item:last-child {
+    border-bottom: none;
+  }
+
+  .news-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .news-meta {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .news-tag {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+
+  .news-tag.good { background: #ffebee; color: #c62828; }
+  .news-tag.bad { background: #e8f5e8; color: #2e7d32; }
+  .news-tag.neutral { background: #fff3e0; color: #e65100; }
+
+  .emotion-meter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--apple-green-light);
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+
+  .emotion-label {
+    font-size: 13px;
+    color: var(--text-light);
+  }
+
+  .emotion-bar {
+    flex: 1;
+    height: 8px;
+    background: linear-gradient(90deg, #66bb6a 0%, #fff3e0 50%, #e57373 100%);
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .emotion-pointer {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 16px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: left 0.6s;
+  }
+
+  .emotion-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--apple-green-darker);
+  }
+
+  .edu-tip {
+    background: linear-gradient(135deg, #fff9c4, #fff3e0);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    border-left: 3px solid var(--warning);
+  }
+
+  .edu-tip strong {
+    color: #e65100;
+  }
+
+  /* 响应式 */
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 200;
+    background: var(--apple-green);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main {
+      margin-left: 0;
+      padding: 60px 16px 32px;
+      max-width: 100vw;
+    }
+    .menu-toggle {
+      display: block;
+    }
+    .word-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--apple-green);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--apple-green-deep);
+  }
+
+  /* 通用工具 */
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .mt-12 { margin-top: 12px; }
+  .mt-20 { margin-top: 20px; }
+  .small { font-size: 12px; color: var(--text-light); }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--apple-green-light);
+    color: var(--apple-green-darker);
+    border-radius: 10px;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar">
+  <div class="logo">
+    <span class="sheep">🐑</span>
+    <h1>小羊工作台</h1>
+    <div class="subtitle">努力赚钱，认真生活</div>
+  </div>
+  <ul class="menu">
+    <li class="menu-item active" data-page="plan">
+      <span class="icon">📋</span>
+      <span>每日计划</span>
+      <span class="badge" id="planBadge">0</span>
+    </li>
+    <li class="menu-item" data-page="energy">
+      <span class="icon">🌈</span>
+      <span>正能量</span>
+    </li>
+    <li class="menu-item" data-page="english">
+      <span class="icon">📚</span>
+      <span>英语学习</span>
+    </li>
+    <li class="menu-item" data-page="finance">
+      <span class="icon">💰</span>
+      <span>投资理财</span>
+    </li>
+  </ul>
+  <div class="sidebar-footer">
+    数据保存在本地浏览器<br>
+    <span id="todayDate"></span>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- 每日计划页 -->
+  <section class="page active" id="page-plan">
+    <div class="page-header">
+      <h2>📋 今日计划</h2>
+      <div class="date" id="planDate"></div>
+    </div>
+
+    <div class="energy-card" id="dailyEnergy">
+      <div class="energy-emoji">🌟</div>
+      <div class="energy-quote" id="energyQuote">加载中...</div>
+      <div class="energy-sub" id="energySub"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 任务清单 <span class="small" id="taskCountLabel"></span></div>
+      <div class="plan-input-row">
+        <input type="text" id="taskInput" placeholder="添加一个任务，比如：早晨跑步30分钟" onkeydown="if(event.key==='Enter')addTask()">
+        <input type="time" id="taskTime" style="width:120px">
+        <button class="btn" onclick="addTask()">+ 添加</button>
+      </div>
+
+      <div class="progress-info">
+        <span>今日完成进度</span>
+        <span class="progress-percent" id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+      <div id="emptyTip" class="empty-tip">
+        <span class="emoji">🌱</span>
+        还没有任务哦，添加第一个任务开始今天吧！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 近7日完成情况</div>
+      <div id="weeklyStats" style="display:flex;gap:8px;justify-content:space-around;align-items:flex-end;height:140px;"></div>
+    </div>
+  </section>
+
+  <!-- 正能量页 -->
+  <section class="page" id="page-energy">
+    <div class="page-header">
+      <h2>🌈 每日正能量</h2>
+      <div class="date">愿你眼里有光，心里有梦，钱包有钱 💰</div>
+    </div>
+
+    <div class="energy-card">
+      <div class="energy-emoji">✨</div>
+      <div class="energy-quote" id="energyQuote2">加载中...</div>
+      <div class="energy-sub" id="energySub2"></div>
+      <button class="btn btn-outline mt-12" onclick="newQuote()">🔄 换一条</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💼 职场新人寄语</div>
+      <div style="font-size:14px;line-height:1.9;color:var(--text-light);">
+        <p>🐑 亲爱的准铁路人，恭喜你即将开启武汉铁路局的职业生涯！</p>
+        <p style="margin-top:10px;">🌱 <strong>刚入职最重要的三件事：</strong></p>
+        <ul style="margin-left:20px;margin-top:6px;">
+          <li>把基本功练扎实——铁路系统重规章、重流程，熟记安全规范比什么都重要</li>
+          <li>多看多问少抱怨——老师傅的经验是宝藏，主动请教能少走两年弯路</li>
+          <li>守住健康底线——铁路倒班辛苦，规律作息和运动是你最长的护城河</li>
+        </ul>
+        <p style="margin-top:10px;">💰 <strong>关于赚钱这件事：</strong>工资是基础，理财是加速器。先存钱，后花钱；先懂再投，不懂不投。从每月强制储蓄开始，让钱为你工作。</p>
+        <p style="margin-top:10px;">☀️ <strong>记住：</strong>不焦虑、不攀比、不躺平。每天进步1%，一年后你会感谢现在的自己。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 今日小目标</div>
+      <div id="miniGoals" style="font-size:14px;line-height:2;color:var(--text-light);"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📖 励志故事</div>
+      <div id="storyBox" style="font-size:14px;line-height:1.9;color:var(--text);"></div>
+    </div>
+  </section>
+
+  <!-- 英语学习页 -->
+  <section class="page" id="page-english">
+    <div class="page-header">
+      <h2>📚 英语学习</h2>
+      <div class="date">每天进步一点点，日积月累见山河 🌄</div>
+    </div>
+
+    <div class="english-tabs">
+      <div class="english-tab active" data-etab="words">📖 背单词</div>
+      <div class="english-tab" data-etab="speak">🗣️ 口语练习</div>
+    </div>
+
+    <!-- 背单词 -->
+    <div id="etab-words">
+      <div class="word-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="todayNew">0</div>
+          <div class="stat-label">今日新词</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="todayReview">0</div>
+          <div class="stat-label">待复习</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="totalLearned">0</div>
+          <div class="stat-label">累计掌握</div>
+        </div>
+      </div>
+
+      <div class="word-card">
+        <div class="word-num" id="wordNum">1 / 100</div>
+        <div class="word-en" id="wordEn">click to start</div>
+        <div class="word-phonetic" id="wordPhonetic"></div>
+        <div class="word-zh" id="wordZh">点击下方按钮开始今天的单词之旅</div>
+        <div class="word-example" id="wordExample" style="display:none;"></div>
+        <div class="word-actions">
+          <button class="btn btn-outline" onclick="showMeaning()">👁️ 看释义</button>
+          <button class="btn btn-danger" onclick="markHard()">🤔 没记住</button>
+          <button class="btn" onclick="nextWord()">✅ 记住了</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 学习规则说明</div>
+        <div style="font-size:13px;line-height:1.9;color:var(--text-light);">
+          <p>📖 <strong>每日目标：</strong>100个新单词 + 前一天没记住的复习</p>
+          <p>🔄 <strong>复习机制：</strong>标记"没记住"的词会进入第二天复习队列</p>
+          <p>⏰ <strong>建议时间：</strong>早晨30分钟 + 睡前15分钟回顾效果最佳</p>
+          <p>💡 <strong>记忆原理：</strong>艾宾浩斯遗忘曲线——多次重复比一次死记更有效</p>
+          <p style="margin-top:8px;"><button class="btn btn-sm btn-outline" onclick="resetWords()">重置单词进度</button></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 口语 -->
+    <div id="etab-speak" style="display:none;">
+      <div class="timer-display" id="speakTimer">10:00</div>
+      <div class="row" style="margin-bottom:16px;">
+        <button class="btn" onclick="startSpeakTimer()">▶️ 开始10分钟</button>
+        <button class="btn btn-outline" onclick="stopSpeakTimer()">⏹ 停止</button>
+        <button class="speak-btn" id="micBtn" onclick="toggleMic()">🎤 按住说话</button>
+        <span class="small" id="speakStatus">未开始</span>
+      </div>
+
+      <div class="speak-area">
+        <div class="card-title">🎭 今日对话场景</div>
+        <div class="speak-scene" id="speakScene"></div>
+        <div class="chat-box" id="chatBox">
+          <div class="chat-msg ai">👋 你好！我是你的英语口语陪练。选择一个场景，我们开始对话吧！</div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-sm btn-outline" onclick="loadScene('morning')">🌅 早晨日常</button>
+          <button class="btn btn-sm btn-outline" onclick="loadScene('work')">💼 工作场景</button>
+          <button class="btn btn-sm btn-outline" onclick="loadScene('travel')">✈️ 出行旅游</button>
+          <button class="btn btn-sm btn-outline" onclick="loadScene('food')">🍽️ 餐厅点餐</button>
+          <button class="btn btn-sm btn-outline" onclick="loadScene('shopping')">🛒 购物</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="用英语回复，或点麦克风说..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="speak-btn" onclick="sendChat()">发送</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💡 口语小贴士</div>
+        <div style="font-size:13px;line-height:1.9;color:var(--text-light);">
+          <p>🗣️ <strong>不要怕错</strong>：语言是用来交流的，能让人听懂就是好英语</p>
+          <p>🔁 <strong>重复模仿</strong>：听到一句地道表达，跟读3遍，刻进肌肉记忆</p>
+          <p>📝 <strong>积累语块</strong>：记短语比记单词更有用，比如 "How's it going?" 比 "How are you?" 更口语化</p>
+          <p>⏰ <strong>每天10分钟</strong>：坚持比时长重要，30天后你会发现开口不再紧张</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 投资理财页 -->
+  <section class="page" id="page-finance">
+    <div class="page-header">
+      <h2>💰 投资理财 · 小白入门</h2>
+      <div class="date">慢慢来，比较快。理财先理心 🌿</div>
+    </div>
+
+    <div class="edu-tip">
+      <strong>🐑 小羊理财课 · 写给刚入职的你：</strong><br>
+      1. <strong>先存后花</strong>：每月工资到账先转20%到单独账户，剩下的才是可花的钱<br>
+      2. <strong>应急金优先</strong>：先存够3-6个月生活费，再考虑投资，这笔钱放货币基金（如余额宝）<br>
+      3. <strong>定投指数基金</strong>：职场新人最适合——每月固定日期投固定金额，长期持有，享受国家经济增长红利<br>
+      4. <strong>不要碰的东西</strong>：炒股配资、虚拟货币、P2P、任何承诺"稳赚不赔"的产品<br>
+      5. <strong>铁路人的优势</strong>：收入稳定、福利好，更适合做长期投资，时间是复利最好的朋友
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌡️ 市场情绪温度计</div>
+      <div class="emotion-meter">
+        <span class="emotion-label">恐慌</span>
+        <div class="emotion-bar">
+          <div class="emotion-pointer" id="emotionPointer" style="left:50%"></div>
+        </div>
+        <span class="emotion-label">贪婪</span>
+        <span class="emotion-text" id="emotionText">中性</span>
+      </div>
+      <div class="small" id="emotionExplain"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 主要指数行情 <span class="small" style="font-weight:normal;">（模拟数据 · 仅供学习）</span></div>
+      <div class="finance-grid" id="indexGrid"></div>
+      <div class="small mt-12">📌 提示：这里是教学模拟数据。真实行情请查看支付宝/天天基金/同花顺等APP。作为小白，建议先观察、再小额尝试。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📰 近期资讯与解读</div>
+      <div id="newsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎓 理财知识小课堂</div>
+      <div id="financeEdu" style="font-size:13px;line-height:1.9;color:var(--text-light);"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🚫 新手避坑清单</div>
+      <div style="font-size:13px;line-height:2;color:var(--text);">
+        <p>❌ 不要借钱炒股、不要加杠杆</p>
+        <p>❌ 不要听信"内幕消息"和"老师带单"</p>
+        <p>❌ 不要把所有钱投一只产品——分散是保险</p>
+        <p>❌ 不要频繁交易——手续费会吃掉你的利润</p>
+        <p>❌ 不要追涨杀跌——情绪化操作是亏损主因</p>
+        <p>❌ 不要投资自己看不懂的东西</p>
+        <p>✅ 可以做的事：定投宽基指数基金、坚持记账、每月复盘、持续学习</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ==================== 全局状态 ==================== */
+const DB = {
+  get(key, def) {
+    try { const v = localStorage.getItem('sheep_' + key); return v ? JSON.parse(v) : def; }
+    catch { return def; }
+  },
+  set(key, val) { localStorage.setItem('sheep_' + key, JSON.stringify(val)); }
+};
+
+const today = () => new Date().toISOString().slice(0,10);
+const todayCN = () => {
+  const d = new Date();
+  const week = ['日','一','二','三','四','五','六'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${week[d.getDay()]}`;
+};
+
+document.getElementById('todayDate').textContent = todayCN();
+document.getElementById('planDate').textContent = todayCN();
+
+/* ==================== 导航 ==================== */
+document.querySelectorAll('.menu-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-' + item.dataset.page).classList.add('active');
+    if (window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+  });
+});
+
+/* ==================== 正能量金句 ==================== */
+const QUOTES = [
+  { q: '你现在的努力，是未来你感谢自己的理由。', s: '—— 致每一个清晨早起的小羊' },
+  { q: '赚钱的本质，是帮别人解决问题。解决问题的能力越强，赚得越多。', s: '—— 职场第一课' },
+  { q: '工资是地基，副业是楼层，理财是电梯。三者一起，才能住进高楼。', s: '—— 财富自由之路' },
+  { q: '不要为省钱浪费太多时间，也不要为花钱找太多借口。', s: '—— 理性消费观' },
+  { q: '铁路的精神是安全正点，人生的精神是踏实前行。', s: '—— 致武汉铁路局新人' },
+  { q: '今天比昨天进步1%，一年后你就是37倍的你。', s: '—— 复利的力量' },
+  { q: '别在最该奋斗的年纪，选择安逸；别在最该攒钱的年纪，月光。', s: '—— 给20多岁的你' },
+  { q: '钱不是省出来的，但不会省钱的人，永远没钱投资。', s: '—— 巴菲特思维' },
+  { q: '把爱好练到极致，它就会变成你的第二收入。', s: '—— 斜杠青年' },
+  { q: '焦虑的解药是行动，迷茫的解药是读书，贫穷的解药是学习+时间。', s: '—— 人生三味药' },
+  { q: '你存下的每一块钱，都是未来给你自由的选票。', s: '—— FIRE运动' },
+  { q: '稳定的收入是底气，多元的能力是护城河，持续的学习是发动机。', s: '—— 职场生存法则' },
+  { q: '下班后的两小时，决定你五年后的样子。', s: '—— 第二曲线' },
+  { q: '做难事必有所得，做易事必有所失。', s: '—— 选择的智慧' },
+  { q: '别怕慢，怕的是站。小羊一步一步，也能翻过大山。', s: '—— 致自己' },
+  { q: '理财不是一夜暴富，而是让时间站在你这边。', s: '—— 长期主义' },
+  { q: '健康是1，其他是0。没有1，再多0也白搭。', s: '—— 致铁路倒班人' },
+  { q: '今天流的汗，是明天数的钱的预热。', s: '—— 奋斗者宣言' },
+  { q: '与其羡慕别人的工资，不如提升自己的本事。', s: '—— 长期思维' },
+  { q: '钱要花在刀刃上：投资自己 > 投资资产 > 消费。', s: '—— 财富分配法' },
+  { q: '复利是世界第八大奇迹。懂它的人赚到，不懂的人付出。', s: '—— 爱因斯坦' },
+  { q: '人生没有白走的路，每一步都算数。哪怕现在看不到回报。', s: '—— 致坚持的你' },
+  { q: '会休息的人才会工作，会攒钱的人才会投资。', s: '—— 平衡之道' },
+  { q: '不要和别人比起点，要和昨天的自己比进步。', s: '—— 成长心态' },
+  { q: '把每月工资分成三份：生活、储蓄、成长。雷打不动。', s: '—— 1/3法则' }
+];
+
+function getDailyQuote() {
+  // 基于日期的固定金句，每天一换
+  const d = new Date();
+  const dayIdx = Math.floor(d.getTime() / 86400000);
+  return QUOTES[dayIdx % QUOTES.length];
+}
+
+let quoteIdx = Math.floor(Date.now()/86400000) % QUOTES.length;
+function renderQuote() {
+  const q = QUOTES[quoteIdx];
+  document.getElementById('energyQuote').textContent = q.q;
+  document.getElementById('energySub').textContent = q.s;
+  document.getElementById('energyQuote2').textContent = q.q;
+  document.getElementById('energySub2').textContent = q.s;
+}
+function newQuote() {
+  quoteIdx = (quoteIdx + 1) % QUOTES.length;
+  renderQuote();
+}
+renderQuote();
+
+/* 今日小目标 */
+const MINI_GOALS = [
+  '喝够8杯水 💧',
+  '站立活动5分钟 🧘',
+  '记5个新单词 📖',
+  '看1篇理财文章 📰',
+  '给家人打个电话 📞',
+  '不喝含糖饮料 🚫🥤',
+  '复盘今天的花销 📊',
+  '早睡不熬夜 🌙'
+];
+document.getElementById('miniGoals').innerHTML = MINI_GOALS.map(g => 
+  `<div>☐ ${g}</div>`
+).join('');
+
+/* 励志故事 */
+const STORIES = [
+  {
+    title: '🌱 竹子的故事',
+    body: '毛竹前4年只长3厘米，但第5年开始，每天长30厘米，6周就能长到15米。前4年它在做什么？把根扎进土壤数百平米。你的努力也是这样——前期看不到效果，是因为在扎根。'
+  },
+  {
+    title: '💰 巴菲特的雪球',
+    body: '巴菲特6岁开始卖口香糖，11岁买第一只股票，90多岁仍坚持学习。他说："人生就像滚雪球，最重要的是发现很湿的雪和很长的坡。"对你而言，铁路的稳定收入就是湿雪，长期投资就是长坡。'
+  },
+  {
+    title: '🏃 村上春树的坚持',
+    body: '村上春树跑了30多年马拉松，每天写4000字。他说："要紧的是身体的持续性和精神的持续性。"理财也一样——不在于一次投多少，而在于能不能坚持20年。'
+  }
+];
+const storyIdx = Math.floor(Date.now()/86400000) % STORIES.length;
+document.getElementById('storyBox').innerHTML = STORIES.map(s => 
+  `<h4 style="color:var(--apple-green-darker);margin-bottom:8px;">${s.title}</h4><p>${s.body}</p>`
+).join('');
+
+/* ==================== 每日计划 ==================== */
+function getTodayTasks() {
+  const all = DB.get('tasks', {});
+  return all[today()] || [];
+}
+function saveTodayTasks(tasks) {
+  const all = DB.get('tasks', {});
+  all[today()] = tasks;
+  DB.set('tasks', all);
+  // 记录完成数到历史
+  const completed = tasks.filter(t => t.done).length;
+  const history = DB.get('taskHistory', {});
+  history[today()] = { total: tasks.length, completed };
+  DB.set('taskHistory', history);
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const timeInput = document.getElementById('taskTime');
+  const text = input.value.trim();
+  if (!text) return;
+  const tasks = getTodayTasks();
+  tasks.push({ id: Date.now(), text, done: false, time: timeInput.value, createdAt: Date.now() });
+  saveTodayTasks(tasks);
+  input.value = '';
+  timeInput.value = '';
+  renderTasks();
+}
+
+function toggleTask(id) {
+  const tasks = getTodayTasks();
+  const t = tasks.find(x => x.id === id);
+  if (t) {
+    t.done = !t.done;
+    t.completedAt = t.done ? Date.now() : null;
+    saveTodayTasks(tasks);
+    renderTasks();
+  }
+}
+
+function deleteTask(id) {
+  let tasks = getTodayTasks();
+  tasks = tasks.filter(x => x.id !== id);
+  saveTodayTasks(tasks);
+  renderTasks();
+}
+
+function renderTasks() {
+  const tasks = getTodayTasks();
+  const list = document.getElementById('taskList');
+  const emptyTip = document.getElementById('emptyTip');
+  
+  // 排序：未完成在前(按创建时间)，已完成在后(按完成时间)
+  const undone = tasks.filter(t => !t.done).sort((a,b) => a.createdAt - b.createdAt);
+  const done = tasks.filter(t => t.done).sort((a,b) => (a.completedAt||0) - (b.completedAt||0));
+  const sorted = [...undone, ...done];
+
+  if (tasks.length === 0) {
+    list.innerHTML = '';
+    emptyTip.style.display = 'block';
+  } else {
+    emptyTip.style.display = 'none';
+    list.innerHTML = sorted.map(t => `
+      <li class="task-item ${t.done ? 'completed' : ''}">
+        <div class="task-checkbox" onclick="toggleTask(${t.id})"></div>
+        <span class="task-text">${escapeHtml(t.text)}</span>
+        ${t.time ? `<span class="task-time">⏰ ${t.time}</span>` : ''}
+        <span class="task-delete" onclick="deleteTask(${t.id})">🗑️</span>
+      </li>
+    `).join('');
+  }
+
+  // 进度
+  const total = tasks.length;
+  const completed = tasks.filter(t => t.done).length;
+  const pct = total === 0 ? 0 : Math.round(completed / total * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('taskCountLabel').textContent = `（${completed}/${total}）`;
+  document.getElementById('planBadge').textContent = tasks.filter(t => !t.done).length;
+  if (tasks.filter(t => !t.done).length === 0) {
+    document.getElementById('planBadge').style.display = 'none';
+  } else {
+    document.getElementById('planBadge').style.display = 'inline-block';
+  }
+
+  renderWeekly();
+}
+
+function renderWeekly() {
+  const history = DB.get('taskHistory', {});
+  const box = document.getElementById('weeklyStats');
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().slice(0,10);
+    const data = history[key] || { total: 0, completed: 0 };
+    const week = ['日','一','二','三','四','五','六'];
+    days.push({
+      label: week[d.getDay()],
+      date: `${d.getMonth()+1}/${d.getDate()}`,
+      ...data
+    });
+  }
+  const maxVal = Math.max(...days.map(d => d.total), 1);
+  box.innerHTML = days.map(d => {
+    const h = d.total === 0 ? 4 : (d.completed / maxVal * 100);
+    const pct = d.total === 0 ? 0 : Math.round(d.completed / d.total * 100);
+    return `
+      <div style="flex:1;text-align:center;">
+        <div style="font-size:11px;color:var(--text-light);margin-bottom:4px;">${pct}%</div>
+        <div style="background:linear-gradient(180deg,var(--apple-green),var(--apple-green-deep));width:100%;height:${h}px;max-height:100px;border-radius:6px 6px 0 0;min-height:4px;transition:height 0.5s;"></div>
+        <div style="font-size:11px;color:var(--text);margin-top:4px;font-weight:500;">${d.label}</div>
+        <div style="font-size:10px;color:var(--text-light);">${d.date}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+renderTasks();
+
+/* ==================== 英语学习 - 单词 ==================== */
+// 100个日常高频词
+const WORDS = [
+  {en:'hello', ph:'/həˈloʊ/', zh:'你好', ex:'Hello! How are you today? 你好！今天怎么样？'},
+  {en:'time', ph:'/taɪm/', zh:'时间', ex:'What time is it? 现在几点了？'},
+  {en:'work', ph:'/wɜːrk/', zh:'工作', ex:'I go to work by train. 我坐火车上班。'},
+  {en:'money', ph:'/ˈmʌni/', zh:'钱', ex:'Time is money. 时间就是金钱。'},
+  {en:'friend', ph:'/frend/', zh:'朋友', ex:'She is my best friend. 她是我最好的朋友。'},
+  {en:'water', ph:'/ˈwɔːtər/', zh:'水', ex:'Can I have a glass of water? 能给我一杯水吗？'},
+  {en:'food', ph:'/fuːd/', zh:'食物', ex:'The food is delicious. 这食物很美味。'},
+  {en:'day', ph:'/deɪ/', zh:'天，日子', ex:'Have a nice day! 祝你今天愉快！'},
+  {en:'good', ph:'/ɡʊd/', zh:'好的', ex:'This is a good idea. 这是个好主意。'},
+  {en:'make', ph:'/meɪk/', zh:'制作，使', ex:'Let\'s make a plan. 我们做个计划吧。'},
+  {en:'people', ph:'/ˈpiːpl/', zh:'人们', ex:'Many people like tea. 很多人喜欢茶。'},
+  {en:'year', ph:'/jɪr/', zh:'年', ex:'Happy New Year! 新年快乐！'},
+  {en:'way', ph:'/weɪ/', zh:'路，方式', ex:'Which way to the station? 去车站怎么走？'},
+  {en:'thing', ph:'/θɪŋ/', zh:'事情，东西', ex:'The first thing to do is... 第一件要做的事是...'},
+  {en:'man', ph:'/mæn/', zh:'男人', ex:'That man is my teacher. 那位男士是我的老师。'},
+  {en:'world', ph:'/wɜːrld/', zh:'世界', ex:'The world is changing fast. 世界变化很快。'},
+  {en:'life', ph:'/laɪf/', zh:'生活，生命', ex:'Life is beautiful. 生活很美好。'},
+  {en:'hand', ph:'/hænd/', zh:'手', ex:'Hand in hand. 手拉手。'},
+  {en:'part', ph:'/pɑːrt/', zh:'部分', ex:'Part of my job is... 我工作的一部分是...'},
+  {en:'child', ph:'/tʃaɪld/', zh:'孩子', ex:'The child is happy. 那个孩子很开心。'},
+  {en:'place', ph:'/pleɪs/', zh:'地方', ex:'This is a quiet place. 这是个安静的地方。'},
+  {en:'case', ph:'/keɪs/', zh:'情况，案例', ex:'In that case... 那样的话...'},
+  {en:'week', ph:'/wiːk/', zh:'周', ex:'See you next week. 下周见。'},
+  {en:'company', ph:'/ˈkʌmpəni/', zh:'公司', ex:'I work in a big company. 我在一家大公司工作。'},
+  {en:'system', ph:'/ˈsɪstəm/', zh:'系统', ex:'The railway system. 铁路系统。'},
+  {en:'program', ph:'/ˈproʊɡræm/', zh:'程序，节目', ex:'Watch a TV program. 看电视节目。'},
+  {en:'question', ph:'/ˈkwestʃən/', zh:'问题', ex:'Any questions? 有问题吗？'},
+  {en:'government', ph:'/ˈɡʌvərnmənt/', zh:'政府', ex:'The government policy. 政府政策。'},
+  {en:'number', ph:'/ˈnʌmbər/', zh:'数字，号码', ex:'Phone number. 电话号码。'},
+  {en:'night', ph:'/naɪt/', zh:'夜晚', ex:'Good night! 晚安！'},
+  {en:'point', ph:'/pɔɪnt/', zh:'点，指出', ex:'Good point! 说得好！'},
+  {en:'home', ph:'/hoʊm/', zh:'家', ex:'Go home. 回家。'},
+  {en:'water', ph:'/ˈwɔːtər/', zh:'水', ex:'Drink more water. 多喝水。'},
+  {en:'room', ph:'/ruːm/', zh:'房间', ex:'My room is small. 我的房间很小。'},
+  {en:'mother', ph:'/ˈmʌðər/', zh:'母亲', ex:'My mother cooks well. 我妈妈做饭很好吃。'},
+  {en:'area', ph:'/ˈeriə/', zh:'区域', ex:'Living area. 生活区。'},
+  {en:'money', ph:'/ˈmʌni/', zh:'钱', ex:'Save money. 存钱。'},
+  {en:'story', ph:'/ˈstɔːri/', zh:'故事', ex:'Tell me a story. 给我讲个故事。'},
+  {en:'fact', ph:'/fækt/', zh:'事实', ex:'In fact... 事实上...'},
+  {en:'month', ph:'/mʌnθ/', zh:'月', ex:'Next month. 下个月。'},
+  {en:'lot', ph:'/lɑːt/', zh:'很多', ex:'A lot of people. 很多人。'},
+  {en:'right', ph:'/raɪt/', zh:'对的，右边', ex:'You are right. 你是对的。'},
+  {en:'study', ph:'/ˈstʌdi/', zh:'学习', ex:'Study hard. 努力学习。'},
+  {en:'book', ph:'/bʊk/', zh:'书，预订', ex:'Book a ticket. 订票。'},
+  {en:'eye', ph:'/aɪ/', zh:'眼睛', ex:'Eye contact. 眼神交流。'},
+  {en:'job', ph:'/dʒɑːb/', zh:'工作', ex:'A good job. 一份好工作。'},
+  {en:'word', ph:'/wɜːrd/', zh:'单词', ex:'Learn new words. 学新单词。'},
+  {en:'business', ph:'/ˈbɪznəs/', zh:'生意，业务', ex:'Business trip. 出差。'},
+  {en:'issue', ph:'/ˈɪʃuː/', zh:'问题，议题', ex:'Solve the issue. 解决问题。'},
+  {en:'side', ph:'/saɪd/', zh:'边，方面', ex:'On the other side. 另一方面。'},
+  {en:'kind', ph:'/kaɪnd/', zh:'种类，友善的', ex:'Be kind to others. 对人友善。'},
+  {en:'head', ph:'/hed/', zh:'头，领导', ex:'Head of the team. 团队负责人。'},
+  {en:'house', ph:'/haʊs/', zh:'房子', ex:'A new house. 新房子。'},
+  {en:'service', ph:'/ˈsɜːrvɪs/', zh:'服务', ex:'Customer service. 客服。'},
+  {en:'friend', ph:'/frend/', zh:'朋友', ex:'A close friend. 亲密的朋友。'},
+  {en:'father', ph:'/ˈfɑːðər/', zh:'父亲', ex:'My father is kind. 我爸爸很和蔼。'},
+  {en:'power', ph:'/ˈpaʊər/', zh:'力量，权力', ex:'Knowledge is power. 知识就是力量。'},
+  {en:'hour', ph:'/ˈaʊər/', zh:'小时', ex:'Wait an hour. 等一小时。'},
+  {en:'game', ph:'/ɡeɪm/', zh:'游戏', ex:'Play a game. 玩游戏。'},
+  {en:'line', ph:'/laɪn/', zh:'线，排队', ex:'Wait in line. 排队等候。'},
+  {en:'end', ph:'/end/', zh:'结束', ex:'At the end of the day. 在一天结束时。'},
+  {en:'member', ph:'/ˈmembər/', zh:'成员', ex:'Team member. 团队成员。'},
+  {en:'law', ph:'/lɔː/', zh:'法律', ex:'Follow the law. 遵守法律。'},
+  {en:'car', ph:'/kɑːr/', zh:'汽车', ex:'Drive a car. 开车。'},
+  {en:'city', ph:'/ˈsɪti/', zh:'城市', ex:'Wuhan is a big city. 武汉是个大城市。'},
+  {en:'community', ph:'/kəˈmjuːnəti/', zh:'社区', ex:'Our community. 我们的社区。'},
+  {en:'name', ph:'/neɪm/', zh:'名字', ex:'What\'s your name? 你叫什么名字？'},
+  {en:'president', ph:'/ˈprezɪdənt/', zh:'总统，校长', ex:'The president spoke. 校长讲话了。'},
+  {en:'team', ph:'/tiːm/', zh:'团队', ex:'Our team won. 我们队赢了。'},
+  {en:'minute', ph:'/ˈmɪnɪt/', zh:'分钟', ex:'Wait a minute. 等一下。'},
+  {en:'idea', ph:'/aɪˈdiːə/', zh:'想法', ex:'Good idea! 好主意！'},
+  {en:'kid', ph:'/kɪd/', zh:'小孩', ex:'The kids are playing. 孩子们在玩。'},
+  {en:'body', ph:'/ˈbɑːdi/', zh:'身体', ex:'Keep your body healthy. 保持身体健康。'},
+  {en:'information', ph:'/ˌɪnfərˈmeɪʃn/', zh:'信息', ex:'For more information. 欲知详情。'},
+  {en:'back', ph:'/bæk/', zh:'背部，回来', ex:'Come back. 回来。'},
+  {en:'parent', ph:'/ˈperənt/', zh:'父母', ex:'My parents. 我的父母。'},
+  {en:'face', ph:'/feɪs/', zh:'脸，面对', ex:'Face the challenge. 面对挑战。'},
+  {en:'others', ph:'/ˈʌðərz/', zh:'其他人', ex:'Help others. 帮助他人。'},
+  {en:'level', ph:'/ˈlevl/', zh:'水平，等级', ex:'High level. 高水平。'},
+  {en:'office', ph:'/ˈɑːfɪs/', zh:'办公室', ex:'Go to the office. 去办公室。'},
+  {en:'door', ph:'/dɔːr/', zh:'门', ex:'Open the door. 开门。'},
+  {en:'health', ph:'/helθ/', zh:'健康', ex:'Health is wealth. 健康就是财富。'},
+  {en:'person', ph:'/ˈpɜːrsn/', zh:'人', ex:'A kind person. 一个善良的人。'},
+  {en:'art', ph:'/ɑːrt/', zh:'艺术', ex:'Modern art. 现代艺术。'},
+  {en:'war', ph:'/wɔːr/', zh:'战争', ex:'War and peace. 战争与和平。'},
+  {en:'history', ph:'/ˈhɪstəri/', zh:'历史', ex:'Chinese history. 中国历史。'},
+  {en:'party', ph:'/ˈpɑːrti/', zh:'聚会，党派', ex:'Birthday party. 生日聚会。'},
+  {en:'result', ph:'/rɪˈzʌlt/', zh:'结果', ex:'The result is good. 结果不错。'},
+  {en:'change', ph:'/tʃeɪndʒ/', zh:'改变', ex:'Change your life. 改变你的生活。'},
+  {en:'morning', ph:'/ˈmɔːrnɪŋ/', zh:'早晨', ex:'Good morning! 早上好！'},
+  {en:'reason', ph:'/ˈriːzn/', zh:'原因', ex:'For some reason. 由于某种原因。'},
+  {en:'research', ph:'/rɪˈsɜːrtʃ/', zh:'研究', ex:'Do some research. 做些研究。'},
+  {en:'girl', ph:'/ɡɜːrl/', zh:'女孩', ex:'A little girl. 一个小女孩。'},
+  {en:'guy', ph:'/ɡaɪ/', zh:'家伙，伙计', ex:'A nice guy. 一个好人。'},
+  {en:'moment', ph:'/ˈmoʊmənt/', zh:'时刻', ex:'At this moment. 此刻。'},
+  {en:'air', ph:'/er/', zh:'空气', ex:'Fresh air. 新鲜空气。'},
+  {en:'teacher', ph:'/ˈtiːtʃər/', zh:'老师', ex:'My English teacher. 我的英语老师。'},
+  {en:'force', ph:'/fɔːrs/', zh:'力量，迫使', ex:'Don\'t force me. 别逼我。'},
+  {en:'education', ph:'/ˌedʒuˈkeɪʃn/', zh:'教育', ex:'Higher education. 高等教育。'}
+];
+
+let wordState = {
+  currentIdx: 0,
+  todayNew: [],   // 今天新词索引
+  todayReview: [],// 今天复习词索引
+  learned: [],    // 已掌握的词索引
+  hard: [],       // 难词（明天复习）
+  day: today()
+};
+
+function loadWordState() {
+  const saved = DB.get('wordState', null);
+  if (saved) {
+    // 检查是否新的一天
+    if (saved.day !== today()) {
+      // 新的一天：昨天的hard词变成今天的review
+      const newReview = saved.hard || [];
+      const startIdx = (saved.todayNew?.length || 0) + (saved.todayReview?.length || 0);
+      // 新词100个
+      const newNew = [];
+      for (let i = 0; i < 100; i++) {
+        const idx = (startIdx + i) % WORDS.length;
+        if (!saved.learned.includes(idx)) {
+          newNew.push(idx);
+        }
+        if (newNew.length >= 100) break;
+      }
+      wordState = {
+        currentIdx: 0,
+        todayNew: newNew,
+        todayReview: newReview,
+        learned: saved.learned || [],
+        hard: [],
+        day: today()
+      };
+    } else {
+      wordState = saved;
+    }
+  } else {
+    // 第一次：取前100个
+    wordState.todayNew = WORDS.slice(0, 100).map((_, i) => i);
+    wordState.todayReview = [];
+  }
+  saveWordState();
+}
+
+function saveWordState() {
+  DB.set('wordState', wordState);
+}
+
+function getCurrentWordList() {
+  // 先复习，再新词
+  return [...wordState.todayReview, ...wordState.todayNew];
+}
+
+function renderWord() {
+  const list = getCurrentWordList();
+  if (wordState.currentIdx >= list.length) {
+    document.getElementById('wordEn').textContent = '🎉';
+    document.getElementById('wordPhonetic').textContent = '';
+    document.getElementById('wordZh').textContent = '今天的单词都学完啦！太棒了！';
+    document.getElementById('wordExample').style.display = 'none';
+    document.getElementById('wordNum').textContent = `${list.length} / ${list.length}`;
+    return;
+  }
+  const wordIdx = list[wordState.currentIdx];
+  const w = WORDS[wordIdx];
+  document.getElementById('wordEn').textContent = w.en;
+  document.getElementById('wordPhonetic').textContent = w.ph;
+  document.getElementById('wordZh').textContent = '??? 点击看释义';
+  document.getElementById('wordExample').style.display = 'none';
+  document.getElementById('wordExample').textContent = w.ex;
+  document.getElementById('wordNum').textContent = `${wordState.currentIdx + 1} / ${list.length}`;
+  // 标记是否复习词
+  if (wordState.currentIdx < wordState.todayReview.length) {
+    document.getElementById('wordNum').textContent = `🔄 复习 ${wordState.currentIdx + 1} / ${list.length}`;
+  }
+}
+
+function showMeaning() {
+  const list = getCurrentWordList();
+  const w = WORDS[list[wordState.currentIdx]];
+  document.getElementById('wordZh').textContent = w.zh;
+  document.getElementById('wordExample').style.display = 'block';
+}
+
+function nextWord() {
+  const list = getCurrentWordList();
+  const wordIdx = list[wordState.currentIdx];
+  if (!wordState.learned.includes(wordIdx)) {
+    wordState.learned.push(wordIdx);
+  }
+  // 从hard中移除
+  wordState.hard = wordState.hard.filter(i => i !== wordIdx);
+  wordState.currentIdx++;
+  saveWordState();
+  renderWord();
+  updateWordStats();
+}
+
+function markHard() {
+  const list = getCurrentWordList();
+  const wordIdx = list[wordState.currentIdx];
+  if (!wordState.hard.includes(wordIdx)) {
+    wordState.hard.push(wordIdx);
+  }
+  wordState.currentIdx++;
+  saveWordState();
+  renderWord();
+  updateWordStats();
+}
+
+function updateWordStats() {
+  document.getElementById('todayNew').textContent = wordState.todayNew.filter(i => wordState.learned.includes(i)).length + ' / ' + wordState.todayNew.length;
+  document.getElementById('todayReview').textContent = wordState.todayReview.filter(i => wordState.learned.includes(i)).length + ' / ' + wordState.todayReview.length;
+  document.getElementById('totalLearned').textContent = wordState.learned.length;
+}
+
+function resetWords() {
+  if (confirm('确定要重置单词进度吗？所有学习记录将清空。')) {
+    localStorage.removeItem('sheep_wordState');
+    loadWordState();
+    renderWord();
+    updateWordStats();
+  }
+}
+
+loadWordState();
+renderWord();
+updateWordStats();
+
+/* ==================== 英语学习 - Tab切换 ==================== */
+document.querySelectorAll('.english-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.english-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('etab-words').style.display = tab.dataset.etab === 'words' ? 'block' : 'none';
+    document.getElementById('etab-speak').style.display = tab.dataset.etab === 'speak' ? 'block' : 'none';
+  });
+});
+
+/* ==================== 口语练习 ==================== */
+const SCENES = {
+  morning: {
+    title: '🌅 早晨日常 Morning Routine',
+    desc: '想象你刚起床，正在和家人/室友聊早晨的安排。',
+    start: 'Good morning! Did you sleep well?'
+  },
+  work: {
+    title: '💼 工作场景 At Work',
+    desc: '想象你在武汉铁路局报到第一天，和同事自我介绍。',
+    start: 'Hi there! You must be the new colleague. Welcome to the team!'
+  },
+  travel: {
+    title: '✈️ 出行旅游 Travel',
+    desc: '想象你在火车站买票去另一个城市。',
+    start: 'Hello! How can I help you today?'
+  },
+  food: {
+    title: '🍽️ 餐厅点餐 Ordering Food',
+    desc: '想象你在一家西餐厅，服务员来点单。',
+    start: 'Good evening! Are you ready to order?'
+  },
+  shopping: {
+    title: '🛒 购物 Shopping',
+    desc: '想象你在商场买衣服，和店员交流。',
+    start: 'Hi! Can I help you find something?'
+  }
+};
+
+let currentScene = null;
+let speakTimerInterval = null;
+let speakSeconds = 600;
+
+function loadScene(key) {
+  currentScene = SCENES[key];
+  document.getElementById('speakScene').innerHTML = `<strong>${currentScene.title}</strong><br>${currentScene.desc}<br><br>💬 AI: <em>${currentScene.start}</em>`;
+  document.getElementById('chatBox').innerHTML = `<div class="chat-msg ai">${currentScene.start}</div>`;
+}
+
+// 简单的AI回复（基于关键词匹配）
+const AI_RESPONSES = [
+  "That's interesting! Tell me more.",
+  "I see. Why do you think so?",
+  "Sounds great! What happened next?",
+  "Oh really? Can you explain that?",
+  "Good point! How do you feel about it?",
+  "I understand. What would you do then?",
+  "Nice! Could you say that in another way?",
+  "That's cool. Let's keep talking!"
+];
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const box = document.getElementById('chatBox');
+  box.innerHTML += `<div class="chat-msg me">${escapeHtml(text)}</div>`;
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+  
+  // 模拟AI回复
+  setTimeout(() => {
+    let reply;
+    const lower = text.toLowerCase();
+    if (lower.includes('hello') || lower.includes('hi')) {
+      reply = "Hello! Nice to meet you. How are you today?";
+    } else if (lower.includes('how are you')) {
+      reply = "I'm doing great, thanks for asking! What about you?";
+    } else if (lower.includes('name')) {
+      reply = "My name is ChatBot. What's yours?";
+    } else if (lower.includes('thank')) {
+      reply = "You're welcome! Anything else I can help with?";
+    } else if (lower.includes('bye') || lower.includes('goodbye')) {
+      reply = "See you! It was nice talking to you. 👋";
+    } else if (text.length < 5) {
+      reply = "Could you say a bit more? I'd love to hear your thoughts!";
+    } else {
+      reply = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
+    }
+    box.innerHTML += `<div class="chat-msg ai">${reply}</div>`;
+    box.scrollTop = box.scrollHeight;
+    // 语音朗读
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(reply);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      speechSynthesis.speak(u);
+    }
+  }, 600);
+}
+
+function startSpeakTimer() {
+  if (speakTimerInterval) return;
+  document.getElementById('speakStatus').textContent = '练习中...';
+  speakTimerInterval = setInterval(() => {
+    speakSeconds--;
+    const m = Math.floor(speakSeconds / 60);
+    const s = speakSeconds % 60;
+    document.getElementById('speakTimer').textContent = `${m}:${String(s).padStart(2,'0')}`;
+    if (speakSeconds <= 0) {
+      stopSpeakTimer();
+      alert('🎉 今天的10分钟口语练习完成！坚持就是胜利！');
+      speakSeconds = 600;
+    }
+  }, 1000);
+}
+
+function stopSpeakTimer() {
+  clearInterval(speakTimerInterval);
+  speakTimerInterval = null;
+  document.getElementById('speakStatus').textContent = '已暂停';
+}
+
+/* 语音输入（Web Speech API） */
+let recognition = null;
+let isRecording = false;
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('chatInput').value = text;
+    sendChat();
+  };
+  recognition.onerror = () => {
+    document.getElementById('speakStatus').textContent = '识别失败，请直接输入';
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('micBtn').textContent = '🎤 按住说话';
+    document.getElementById('speakStatus').textContent = '空闲';
+  };
+}
+
+function toggleMic() {
+  if (!recognition) {
+    alert('当前浏览器不支持语音识别，请使用Chrome浏览器，或直接输入英文');
+    return;
+  }
+  if (isRecording) {
+    recognition.stop();
+  } else {
+    recognition.start();
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micBtn').textContent = '🔴 录音中...';
+    document.getElementById('speakStatus').textContent = '录音中，请说英语...';
+  }
+}
+
+/* ==================== 投资理财 ==================== */
+// 模拟指数数据
+const INDICES = [
+  { name: '上证指数', code: '000001', value: 3185.42, change: -0.85 },
+  { name: '深证成指', code: '399001', value: 10234.18, change: -1.23 },
+  { name: '创业板指', code: '399006', value: 2056.78, change: 0.45 },
+  { name: '沪深300', code: '000300', value: 3742.56, change: -0.62 },
+  { name: '中证500', code: '000905', value: 5421.33, change: 0.28 },
+  { name: '科创50', code: '000688', value: 985.67, change: 1.32 }
+];
+
+function renderIndices() {
+  const grid = document.getElementById('indexGrid');
+  grid.innerHTML = INDICES.map(idx => {
+    const cls = idx.change > 0 ? 'up' : idx.change < 0 ? 'down' : 'flat';
+    const arrow = idx.change > 0 ? '▲' : idx.change < 0 ? '▼' : '—';
+    const colorClass = idx.change > 0 ? 'up' : 'down';
+    return `
+      <div class="finance-card ${cls}">
+        <div class="finance-label">${idx.name} <span class="small">${idx.code}</span></div>
+        <div class="finance-value">${idx.value.toFixed(2)}</div>
+        <div class="finance-change ${colorClass}">${arrow} ${Math.abs(idx.change).toFixed(2)}%</div>
+      </div>
+    `;
+  }).join('');
+}
+renderIndices();
+
+// 情绪温度计（模拟）
+function renderEmotion() {
+  // 基于日期固定，每天不同
+  const dayIdx = Math.floor(Date.now() / 86400000);
+  const value = 30 + (dayIdx * 7) % 60; // 30-90之间
+  document.getElementById('emotionPointer').style.left = value + '%';
+  let text, explain;
+  if (value < 25) {
+    text = '极度恐慌';
+    explain = '市场情绪悲观，可能是布局好时机——但要分批买入，不要一把梭。记住"别人恐惧我贪婪"。';
+  } else if (value < 45) {
+    text = '偏恐慌';
+    explain = '市场情绪较低迷，适合定投加仓。但新手切记只用闲钱，不用急用钱。';
+  } else if (value < 55) {
+    text = '中性';
+    explain = '市场情绪平稳，按计划定投即可。不追涨、不杀跌，坚持纪律最重要。';
+  } else if (value < 75) {
+    text = '偏贪婪';
+    explain = '市场情绪较乐观，可以考虑适度止盈。新手不要追高，等回调再买。';
+  } else {
+    text = '极度贪婪';
+    explain = '市场过热，风险较高。"别人贪婪我恐惧"——可以考虑减仓或暂停定投。';
+  }
+  document.getElementById('emotionText').textContent = text;
+  document.getElementById('emotionExplain').textContent = explain;
+}
+renderEmotion();
+
+// 资讯
+const NEWS = [
+  { title: '央行宣布降准0.25个百分点 释放长期资金约5000亿元', source: '新华社', time: '2小时前', tag: 'good', tagText: '利好', explain: '💡 降准=银行有更多钱放贷=市场流动性增加=通常利好股市和债市。对定投的你来说，短期市场可能上涨。' },
+  { title: '国务院发布促进民间投资若干政策措施', source: '人民日报', time: '5小时前', tag: 'good', tagText: '利好', explain: '💡 政策鼓励民间投资，基建、制造业相关板块可能受益。铁路基建属于相关方向，但别盲目追热点。' },
+  { title: 'A股三大指数集体收跌 沪指失守3200点', source: '财联社', time: '今日收盘', tag: 'bad', tagText: '回调', explain: '💡 短期下跌不等于坏事——定投的话，下跌反而是"打折买入"的好时机。坚持纪律，不动摇。' },
+  { title: '新能源板块大涨 锂电池概念股掀涨停潮', source: '证券时报', time: '今日', tag: 'neutral', tagText: '题材', explain: '💡 涨停潮=资金追捧=短期情绪高涨。新手不要追涨！板块轮动很快，今天涨明天可能跌。' },
+  { title: '多家基金公司下调管理费率 主动权益类降至1.2%', source: '中国基金报', time: '昨天', tag: 'good', tagText: '利好', explain: '💡 管理费降=你持有成本降=长期收益更高。买基金时注意看费率，越低越好，指数基金通常最便宜。' },
+  { title: '美联储维持利率不变 全球市场震荡', source: '央视财经', time: '昨天', tag: 'neutral', tagText: '中性', explain: '💡 美联储动作影响全球资金流向。对A股短期有情绪影响，但长期看A股走势主要由国内经济决定。' },
+  { title: '个人养老金制度全国推开 每年额度12000元', source: '人社部', time: '2天前', tag: 'good', tagText: '利好', explain: '💡 养老金账户可享受税收优惠，适合职场新人长期定投指数基金。铁路局有企业年金，加上个人养老金，双保险。' },
+  { title: '两市成交额突破1.2万亿 创近期新高', source: 'Wind', time: '2天前', tag: 'neutral', tagText: '中性', explain: '💡 成交额放大=市场活跃。但要结合涨跌看：放量上涨=健康；放量下跌=警惕。新手看不懂时就坚持定投。' }
+];
+
+function renderNews() {
+  const list = document.getElementById('newsList');
+  list.innerHTML = NEWS.map(n => `
+    <div class="news-item" onclick="this.querySelector('.news-explain').style.display = this.querySelector('.news-explain').style.display === 'block' ? 'none' : 'block'">
+      <div class="news-title">${n.title}</div>
+      <div class="news-meta">
+        <span class="news-tag ${n.tag}">${n.tagText}</span>
+        <span>📰 ${n.source}</span>
+        <span>⏰ ${n.time}</span>
+      </div>
+      <div class="news-explain" style="display:none;margin-top:8px;padding:8px 12px;background:var(--apple-green-light);border-radius:6px;font-size:12px;color:var(--text);line-height:1.7;">${n.explain}</div>
+    </div>
+  `).join('');
+}
+renderNews();
+
+// 理财知识小课堂
+const FINANCE_EDU = `
+<p><strong>1. 什么是指数基金？</strong></p>
+<p style="margin-left:16px;">指数基金就是"复制"某个股票指数的基金，比如沪深300指数基金就买了沪深最大的300家公司。好处是：分散风险、费用低、不用选股——最适合小白。</p>
+<p style="margin-top:10px;"><strong>2. 什么是定投？</strong></p>
+<p style="margin-left:16px;">定期定额投资，比如每月10号投500元买同一只基金。跌了买更多份额，涨了赚更多钱，长期摊薄成本。新手首选"宽基指数+定投"组合。</p>
+<p style="margin-top:10px;"><strong>3. 复利是什么？</strong></p>
+<p style="margin-left:16px;">利滚利。假设年化8%，1万块30年后变成10万。时间是普通人最大的盟友，越早开始越好。</p>
+<p style="margin-top:10px;"><strong>4. 收益与风险的关系？</strong></p>
+<p style="margin-left:16px;">高收益=高风险，低收益=低风险。货币基金(2-3%)<债券基金(4-6%)<指数基金(8-12%长期)。新手从货币基金起步，慢慢过渡到指数基金定投。</p>
+<p style="margin-top:10px;"><strong>5. 资产配置建议（职场新人版）</strong></p>
+<p style="margin-left:16px;">• 应急金（3-6个月生活费）：货币基金 / 余额宝</p>
+<p style="margin-left:16px;">• 长期投资（5年以上不用）：沪深300+中证500指数基金定投</p>
+<p style="margin-left:16px;">• 保险：医疗险+意外险，年保费不超过年收入5%</p>
+<p style="margin-left:16px;">• 学习投资：买书、买课程，投资自己是回报最高的</p>
+<p style="margin-top:10px;"><strong>6. 铁路新人专属建议 🚄</strong></p>
+<p style="margin-left:16px;">铁路局福利稳定（五险二金+企业年金），适合做长期定投。建议每月工资到账，自动定投500-1000元到指数基金，雷打不动坚持10年以上。</p>
+`;
+document.getElementById('financeEdu').innerHTML = FINANCE_EDU;
+
+/* 初始化 */
+console.log('🐑 小羊工作台已加载');
+
+// 注册 Service Worker（PWA 离线支持）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW 注册失败:', err));
+  });
+}
+</script>
+
+</body>
+</html>
